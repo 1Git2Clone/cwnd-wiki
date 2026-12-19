@@ -70,7 +70,8 @@ impl Wiki {
                 .error_for_status()?
                 .json()?;
             match v["error"]["code"].as_str() {
-                Some("ratelimited" | "maxlag") if attempt < 5 => {
+                Some(code @ ("ratelimited" | "maxlag")) if attempt < 5 => {
+                    eprintln!("wiki busy ({code}), retrying in {}s", 10 * attempt);
                     sleep(Duration::from_secs(10 * attempt))
                 }
                 _ => return Ok(v),

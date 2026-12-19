@@ -1,4 +1,5 @@
-//! Tools for filling the game's MediaWiki. Login env: WIKI_API, WIKI_USER, WIKI_PASS (bot password).
+//! Tools for filling the game's MediaWiki. Login env: WIKI_API, WIKI_USER, WIKI_PASS (bot password),
+//! read from the environment or a dotenv file in the working directory.
 
 mod item;
 mod wiki;
@@ -58,6 +59,8 @@ enum Cmd {
 const IMAGE_EXTS: [&str; 6] = ["png", "jpg", "jpeg", "gif", "webp", "svg"];
 
 fn main() -> Res<()> {
+    // login settings may live in a git-ignored file; real environment variables (e.g. from make dev) win
+    dotenvy::dotenv().ok();
     let failed = match Cli::parse().cmd {
         Cmd::Schema => {
             println!("{}", schema());
