@@ -7,6 +7,7 @@ Tooling for the game's MediaWiki (Miraheze).
 - **`Module:Items/data.json`**: every item's data, written only by the import bot. Nobody edits it by hand.
 - **`Module:Item`** (`pages/Module:Item.lua`): reads that data and renders it.
 - **`{{Item}}`, `{{Item stats}}`, `{{Item abilities}}`** (`pages/Template:*.wiki`): the infobox, stats table and abilities table. Each one defaults to the current page's item.
+- **Item page layout**: every item page has the infobox, an intro, then `== Stats ==`, `== Abilities ==` and `== Notes ==` in that order, Stats and Abilities starting with `{{Item stats}}` and `{{Item abilities}}`. Everything else in a section is free, and extra sections are fine. `{{Item}}` checks this and lists pages that break it in Category:Item pages not following the layout. New pages start from `Template:Item preload`.
 - **Item pages**: written entirely by people, using those templates. The bot never touches them. `pages/seed/` holds an example page.
 
 ## Tool

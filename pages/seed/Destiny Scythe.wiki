@@ -1,6 +1,4 @@
 {{Item}}
-<!-- Example item page (seeded by "make sync" for the local dev wiki only).
-     {{Item}}, {{Item stats}} and {{Item abilities}} come from the game data; everything else here is written by people. -->
 The '''Destiny Scythe''' is a scythe that releases homing orbs on every swing and heals the wielder on hit.
 
 == Stats ==
