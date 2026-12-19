@@ -1,0 +1,16 @@
+{{Item}}
+<!-- Example item page (seeded by "make sync" for the local dev wiki only).
+     {{Item}}, {{Item stats}} and {{Item abilities}} come from the game data; everything else here is written by people. -->
+The '''Destiny Scythe''' is a scythe that releases homing orbs on every swing and heals the wielder on hit.
+
+== Stats ==
+{{Item stats}}
+
+== Abilities ==
+{{Item abilities}}
+Besides the dash toggle on C, the scythe has two abilities the game doesn't describe yet:
+* '''X''' hits every enemy within a short radius around the player for 240 damage.
+* '''Z''' toggles the homing orbs on and off.
+
+== Notes ==
+* Damage numbers on enemies are lower than the tooltip (melee hits for about 102.6 of 120, orbs for about 24.5 of 32), so enemies seem to have some resistance.

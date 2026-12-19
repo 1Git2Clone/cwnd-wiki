@@ -1,0 +1,3 @@
+<includeonly>{{#invoke:Item|abilities}}</includeonly><noinclude>
+Abilities table (C/X/Z) from [[Module:Items/data.json]] (written by the import bot). Usage: <code>{{Item abilities}}</code> on the item's page, or <code>{{Item abilities|Other item}}</code>.
+</noinclude>

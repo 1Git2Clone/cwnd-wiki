@@ -1,0 +1,144 @@
+//! Minimal MediaWiki API client (bot-password login, edit, upload).
+
+use reqwest::blocking::{Client, RequestBuilder, multipart};
+use serde_json::Value;
+use std::{env, error::Error, path::Path, thread::sleep, time::Duration};
+
+pub type Res<T> = Result<T, Box<dyn Error>>;
+
+pub struct Wiki {
+    http: Client,
+    api: String,
+    csrf: String,
+    /// The logged-in user, without the "@appid" suffix.
+    pub user: String,
+}
+
+impl Wiki {
+    /// Logs in with a bot password from WIKI_API, WIKI_USER (e.g. Name@importer) and WIKI_PASS.
+    pub fn login_from_env() -> Res<Self> {
+        let var = |k: &str| env::var(k).map_err(|_| format!("{k} is not set"));
+        let mut w = Wiki {
+            http: Client::builder()
+                .cookie_store(true)
+                .user_agent("cwnd-wiki-tools/0.1")
+                .build()?,
+            api: var("WIKI_API")?,
+            csrf: String::new(),
+            user: String::new(),
+        };
+        let q = w.get(&[("action", "query"), ("meta", "tokens"), ("type", "login")])?;
+        let tok = q["query"]["tokens"]["logintoken"]
+            .as_str()
+            .ok_or("no login token")?
+            .to_string();
+        let (user, pass) = (var("WIKI_USER")?, var("WIKI_PASS")?);
+        let form = [
+            ("action", "login"),
+            ("lgname", user.as_str()),
+            ("lgpassword", pass.as_str()),
+            ("lgtoken", tok.as_str()),
+        ];
+        let r = w.send(|| Ok(w.http.post(&w.api).form(&form)))?;
+        if r["login"]["result"] != "Success" {
+            return Err(format!("login failed: {}", r["login"]).into());
+        }
+        w.user = r["login"]["lgusername"]
+            .as_str()
+            .unwrap_or(&user)
+            .to_string();
+        let q = w.get(&[("action", "query"), ("meta", "tokens")])?;
+        w.csrf = q["query"]["tokens"]["csrftoken"]
+            .as_str()
+            .ok_or("no csrf token")?
+            .to_string();
+        Ok(w)
+    }
+
+    fn get(&self, params: &[(&str, &str)]) -> Res<Value> {
+        self.send(|| Ok(self.http.get(&self.api).query(params)))
+    }
+
+    /// Sends a request built by mk (rebuilt per attempt), retrying while the wiki is busy.
+    fn send(&self, mk: impl Fn() -> Res<RequestBuilder>) -> Res<Value> {
+        let mut attempt = 0;
+        loop {
+            attempt += 1;
+            let v: Value = mk()?
+                .query(&[("format", "json"), ("maxlag", "5")])
+                .send()?
+                .error_for_status()?
+                .json()?;
+            match v["error"]["code"].as_str() {
+                Some("ratelimited" | "maxlag") if attempt < 5 => {
+                    sleep(Duration::from_secs(10 * attempt))
+                }
+                _ => return Ok(v),
+            }
+        }
+    }
+
+    /// None if the page doesn't exist, else (user who made the last edit, current text).
+    pub fn last_revision(&self, title: &str) -> Res<Option<(String, String)>> {
+        let q = self.get(&[
+            ("action", "query"),
+            ("titles", title),
+            ("prop", "revisions"),
+            ("rvprop", "user|content"),
+            ("rvslots", "main"),
+            ("formatversion", "2"),
+        ])?;
+        let page = &q["query"]["pages"][0];
+        if page.get("missing").is_some() {
+            return Ok(None);
+        }
+        let rev = &page["revisions"][0];
+        let user = rev["user"].as_str().ok_or("bad query reply")?;
+        let text = rev["slots"]["main"]["content"].as_str().unwrap_or("");
+        Ok(Some((user.into(), text.into())))
+    }
+
+    pub fn edit(&self, title: &str, text: &str, summary: &str) -> Res<Value> {
+        let form = [
+            ("action", "edit"),
+            ("title", title),
+            ("text", text),
+            ("summary", summary),
+            ("bot", "1"),
+            ("token", &self.csrf),
+        ];
+        self.send(|| Ok(self.http.post(&self.api).form(&form)))
+    }
+
+    /// Purges every page that transcludes or loads `title`, so readers see new data right away
+    /// instead of whenever the job queue gets to it. Returns how many pages were purged.
+    pub fn purge_embedding(&self, title: &str) -> Res<usize> {
+        // shortcut: one batch (500 pages, 5000 with apihighlimits), add continuation when the wiki grows past that
+        let form = [
+            ("action", "purge"),
+            ("generator", "embeddedin"),
+            ("geititle", title),
+            ("geilimit", "max"),
+            ("forcelinkupdate", "1"),
+        ];
+        let res = self.send(|| Ok(self.http.post(&self.api).form(&form)))?;
+        if let Some(e) = res.get("error") {
+            return Err(format!("purge failed: {e}").into());
+        }
+        Ok(res["purge"].as_array().map_or(0, Vec::len))
+    }
+
+    /// Uploads without ignoring warnings, so an existing file comes back as a warning, never overwritten.
+    pub fn upload(&self, file: &Path, name: &str, text: &str) -> Res<Value> {
+        self.send(|| {
+            let form = multipart::Form::new()
+                .text("action", "upload")
+                .text("filename", name.to_string())
+                .text("text", text.to_string())
+                .text("comment", "Bulk upload")
+                .text("token", self.csrf.clone())
+                .file("file", file)?;
+            Ok(self.http.post(&self.api).multipart(form))
+        })
+    }
+}

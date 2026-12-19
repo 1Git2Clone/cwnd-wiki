@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Destiny Scythe",
+    "image": "Destiny_Scythe.png",
+    "type": "Weapon",
+    "tier": "Destiny",
+    "source": "[[Crafting]]",
+    "lore": "The reaper's blade ascends through a fragment torn from the ruler of the universe.",
+    "summary": "A pink scythe with healing orbs and a blast that knocks enemies down.",
+    "stats": {
+      "Damage": 120,
+      "Attack Speed": "0.32s",
+      "Base DPS": 375,
+      "Max Range": "6 studs",
+      "Orb Damage": 32,
+      "Ability Cooldown": "10s"
+    },
+    "passive": "Swings release homing orbs and restore health on hit",
+    "abilities": [
+      {
+        "key": "C",
+        "name": "Toggle dash",
+        "kind": "toggle"
+      }
+    ]
+  }
+]

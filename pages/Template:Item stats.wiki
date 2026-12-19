@@ -1,0 +1,3 @@
+<includeonly>{{#invoke:Item|stats}}</includeonly><noinclude>
+Tooltip stats table from [[Module:Items/data.json]] (written by the import bot). Usage: <code>{{Item stats}}</code> on the item's page, or <code>{{Item stats|Other item}}</code>.
+</noinclude>

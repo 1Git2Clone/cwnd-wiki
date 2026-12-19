@@ -1,0 +1,37 @@
+# cwnd-wiki
+
+Tooling for the game's MediaWiki (Miraheze).
+
+## How the wiki is laid out
+
+- **`Module:Items/data.json`**: every item's data, written only by the import bot. Nobody edits it by hand.
+- **`Module:Item`** (`pages/Module:Item.lua`): reads that data and renders it.
+- **`{{Item}}`, `{{Item stats}}`, `{{Item abilities}}`** (`pages/Template:*.wiki`): the infobox, stats table and abilities table. Each one defaults to the current page's item.
+- **Item pages**: written entirely by people, using those templates. The bot never touches them. `pages/seed/` holds an example page.
+
+## Tool
+
+```sh
+cargo run -- pages [dir] [--dry-run] [--force]       # push pages/*.wiki and *.lua: "Module:Item.lua" -> Module:Item
+cargo run -- data items.json [--dry-run] [--force]   # validate items and write Module:Items/data.json
+cargo run -- upload images/ [--dry-run] [--text "[[Category:Images]]"]   # upload images, skipping existing files
+cargo run -- schema                                  # JSON Schema of items.json (also in data/items.schema.json)
+```
+
+Order on a new wiki: `pages`, then `data`, then write item pages by hand. `pages` and `data` never overwrite a page someone other than the bot edited last unless you pass `--force`. Identical content counts as unchanged.
+
+The tool logs in with a bot password set in `WIKI_API`, `WIKI_USER` (`Name@appid`) and `WIKI_PASS`. `data` refuses to overwrite the data page if someone other than the bot edited it last, unless you pass `--force`. The input format is `data/items.schema.json` (generated from `src/item.rs`; a test fails if it is stale), with an example in `data/sample-items.json`.
+
+## Local dev wiki
+
+```sh
+make dev     # start the wiki, import everything, re-import whenever src/, pages/ or data/ changes
+```
+
+- **What runs:** MediaWiki 1.47.1, the same version as Miraheze, at http://localhost:8080. The first run installs it and creates an import bot.
+- **Container engine:** podman, falling back to docker. Force one with `ENGINE=docker make dev`.
+- **Requirements:** make, cargo, curl and [watchexec](https://github.com/watchexec/watchexec).
+- **Other targets:** `make sync` (import once), `make down` (stop), `make reset` (delete the wiki and its data), `make test`.
+- **Variables:** `PORT=`, `DATA=`.
+- **Data:** stored in the `cwnd-wiki-data` / `cwnd-wiki-images` volumes.
+- **Differences from Miraheze:** SQLite instead of MySQL, and only the extensions bundled with MediaWiki. Miraheze-only extensions are missing.

@@ -1,0 +1,3 @@
+<includeonly>{{#invoke:Item|infobox}}</includeonly><noinclude>
+Item infobox (image, summary, type, tier, source, passive, lore) from [[Module:Items/data.json]] (written by the import bot). Usage: <code>{{Item}}</code> on the item's page, or <code>{{Item|Other item}}</code>.
+</noinclude>

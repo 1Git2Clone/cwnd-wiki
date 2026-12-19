@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Array_of_Item",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/Item"
+  },
+  "$defs": {
+    "Ability": {
+      "type": "object",
+      "properties": {
+        "cooldown": {
+          "description": "Seconds.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "damage": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "description": "The keybind slot (\"key\" in JSON).",
+          "$ref": "#/$defs/Bind"
+        },
+        "kind": {
+          "$ref": "#/$defs/AbilityKind"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "name",
+        "kind"
+      ]
+    },
+    "AbilityKind": {
+      "type": "string",
+      "enum": [
+        "toggle",
+        "active"
+      ]
+    },
+    "Bind": {
+      "description": "Default keybinds for Ability 1/2/3.",
+      "type": "string",
+      "enum": [
+        "C",
+        "X",
+        "Z"
+      ]
+    },
+    "Item": {
+      "description": "One in-game item. Unknown fields are an error so typos in the dump don't silently vanish.",
+      "type": "object",
+      "properties": {
+        "abilities": {
+          "description": "At most 3, one per keybind.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Ability"
+          },
+          "maxItems": 3
+        },
+        "image": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lore": {
+          "description": "Flavor text shown in the inventory.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "Must match the wiki page title of the item.",
+          "type": "string",
+          "minLength": 1
+        },
+        "passive": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stats": {
+          "description": "Tooltip rows in display order, values as shown (\"6 studs\", 120).\nWritten to the wiki as [label, value] pairs, since Lua tables don't keep key order.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Stat"
+          },
+          "default": {}
+        },
+        "summary": {
+          "description": "Short description shown in the crafting menu.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tier": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Tier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ItemType"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "ItemType": {
+      "description": "The inventory filter the item is listed under.",
+      "type": "string",
+      "enum": [
+        "Weapon",
+        "Armor",
+        "Hat",
+        "Accessory",
+        "Utility",
+        "Misc/Tools",
+        "Teleporter"
+      ]
+    },
+    "Stat": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Tier": {
+      "description": "Gear tier, in progression order (Encyclopedia → Tiers & Realms).",
+      "type": "string",
+      "enum": [
+        "Rainbow",
+        "Epic",
+        "Ultimate",
+        "Sky",
+        "True",
+        "Destiny",
+        "Aureate"
+      ]
+    }
+  }
+}
