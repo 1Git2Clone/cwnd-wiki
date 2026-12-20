@@ -38,58 +38,6 @@ local function dash(v)
 	return tostring(v)
 end
 
--- The item page layout, like a trait every item page implements: the infobox and an intro, then these
--- sections in this order, each starting with its data template (the fixed part); the rest of each section is free.
--- Other sections may go anywhere. Pages that break it are listed in LAYOUT_CAT; Template:Item preload holds the layout.
-local LAYOUT_CAT = '[[Category:Item pages not following the layout]]'
-local LAYOUT = {
-	{ 'Stats', 'Item stats' },
-	{ 'Abilities', 'Item abilities' },
-	{ 'Notes' },
-}
-
--- "item stats" matches {{Item stats}}, {{item_stats|X}}, ...
-local function startsWithTemplate(text, name)
-	local first = mw.text.trim(text):match('^{{%s*([^|}]-)%s*[|}]')
-	return first ~= nil and first:gsub('_', ' '):lower() == name:lower()
-end
-
-local function layoutProblems(content)
-	content = '\n' .. content:gsub('<!%-%-.-%-%->', '') .. '\n'
-	local problems, sections = {}, {}
-	-- level-2 headings, each with the text up to the next one
-	for s, title, e in content:gmatch('()\n==%s*([^=\n][^\n]-)%s*==[ \t]*()\n') do
-		table.insert(sections, { title = title, head = s, start = e })
-	end
-	local intro = content:sub(1, sections[1] and sections[1].head or #content)
-	intro = intro:gsub('{{%s*[Ii]tem%s*[|}][^\n]*', '')
-	if mw.text.trim(intro) == '' then
-		table.insert(problems, 'no intro under the infobox')
-	end
-	for i, sec in ipairs(sections) do
-		sec.body = content:sub(sec.start, sections[i + 1] and sections[i + 1].head or #content)
-	end
-	local at = 0
-	for _, want in ipairs(LAYOUT) do
-		local found
-		for i = at + 1, #sections do
-			if sections[i].title == want[1] then
-				found = i
-				break
-			end
-		end
-		if not found then
-			table.insert(problems, 'no "' .. want[1] .. '" section (in this order: Stats, Abilities, Notes)')
-		else
-			at = found
-			if want[2] and not startsWithTemplate(sections[found].body, want[2]) then
-				table.insert(problems, '"' .. want[1] .. '" must start with {{' .. want[2] .. '}}')
-			end
-		end
-	end
-	return problems
-end
-
 function p.infobox(frame)
 	local item, name = getItem(frame)
 	if not item then
@@ -125,15 +73,6 @@ function p.infobox(frame)
 	end
 	if item.tier then
 		table.insert(out, '[[Category:' .. item.tier .. ' tier]]')
-	end
-	-- only check the layout on the item's own page, not where the infobox is shown for another item
-	local title = mw.title.getCurrentTitle()
-	if title.namespace == 0 and title.text == name then
-		local problems = layoutProblems(title:getContent() or '')
-		if #problems > 0 then
-			table.insert(out, '<div class="error">This page doesn\'t follow the item page layout ([[Template:Item preload]]): '
-				.. table.concat(problems, '; ') .. '.</div>' .. LAYOUT_CAT)
-		end
 	end
 	for _, f in ipairs(EXPECTED) do
 		if item[f] == nil then

@@ -9,7 +9,7 @@ Intro: what the item is and how you get it.
 
 == Notes ==
 </includeonly><noinclude>
-The starting point of every item page. The layout is: the infobox, an intro, then Stats, Abilities and Notes in that order, each starting with its data template. Write anything else in the sections, or add new sections; pages that break the layout are listed in [[:Category:Item pages not following the layout]].
+The starting point of every item page. The layout is: the infobox, an intro, then Stats, Abilities and Notes in that order, each starting with its data template. Write anything else in the sections, or add new sections.
 
 To create an item page, open <code>Special:EditPage/Item name?preload=Template:Item preload</code>, or use this box:
 <inputbox>
