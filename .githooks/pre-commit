@@ -1,0 +1,7 @@
+#!/bin/sh
+# The same checks CI runs (.github/workflows/ci.yml), before each commit.
+# Turn on once per clone: git config core.hooksPath .githooks   (skip once: git commit --no-verify)
+set -e
+cargo fmt --check
+cargo clippy --quiet --all-targets -- -D warnings
+cargo test --quiet

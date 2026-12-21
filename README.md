@@ -41,6 +41,7 @@ just dev     # start the wiki, import everything, re-import whenever src/, pages
 - **Container engine:** podman, falling back to docker. Force one with `just engine=docker dev`.
 - **Requirements:** [just](https://github.com/casey/just), cargo, curl and [watchexec](https://github.com/watchexec/watchexec).
 - **Other recipes:** `just sync` (import once), `just down` (stop), `just reset` (delete the wiki and its data), `just test`. `just --list` shows them all.
+- **Pre-commit checks:** `git config core.hooksPath .githooks` once per clone runs the same fmt, clippy and test checks as CI before every commit.
 - **Variables:** `PORT=`, `DATA=`.
 - **Data:** stored in the `cwnd-wiki-data` / `cwnd-wiki-images` volumes.
 - **Differences from Miraheze:** SQLite instead of MySQL, and only the extensions bundled with MediaWiki. Miraheze-only extensions are missing.
