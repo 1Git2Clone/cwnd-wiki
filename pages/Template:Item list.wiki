@@ -1,0 +1,3 @@
+<includeonly>{{#invoke:Item|list}}</includeonly><noinclude>
+A table of every item of one type from [[Module:Items/data.json]], sorted by name. Usage: <code>{{Item list|Weapon}}</code>. The type is one of the game's item types: Weapon, Armor, Hat, Accessory, Utility, Misc/Tools, Teleporter, Furniture.
+</noinclude>

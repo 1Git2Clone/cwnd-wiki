@@ -120,4 +120,31 @@ function p.abilities(frame)
 	return wikitable({ 'Key', 'Ability', 'Type', 'Damage', 'Cooldown', 'Description' }, rows) .. gap
 end
 
+-- A table of every item of one type, e.g. {{Item list|Weapon}} on a "Weapons" page.
+function p.list(frame)
+	local itemType = mw.text.trim(frame:getParent().args[1] or '')
+	if itemType == '' then
+		return '<strong class="error">{{Item list}} needs an item type, e.g. {{Item list|Weapon}}.</strong>'
+	end
+	local data = mw.loadJsonData('Module:Items/data.json')
+	local names = {}
+	for name, item in pairs(data) do
+		if item.type == itemType then
+			table.insert(names, name)
+		end
+	end
+	if #names == 0 then
+		return "''No " .. itemType .. " items yet.''"
+	end
+	table.sort(names)
+	local rows = {}
+	for _, name in ipairs(names) do
+		local item = data[name]
+		local image = item.image and ('[[File:' .. item.image .. '|40px|link=' .. name .. ']] ') or ''
+		local tier = item.tier and ('[[Tiers#' .. item.tier .. '|' .. item.tier .. ']]')
+		table.insert(rows, { image .. '[[' .. name .. ']]', dash(tier), dash(item.summary) })
+	end
+	return wikitable({ 'Item', 'Tier', 'Summary' }, rows)
+end
+
 return p
