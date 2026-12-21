@@ -1,5 +1,9 @@
 # cwnd-wiki
 
+[![Wiki](https://img.shields.io/badge/wiki-cwnd.miraheze.org-f5c542)](https://cwnd.miraheze.org)
+[![CI](https://github.com/1Git2Clone/cwnd-wiki/actions/workflows/ci.yml/badge.svg)](https://github.com/1Git2Clone/cwnd-wiki/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/1Git2Clone/cwnd-wiki)](LICENSE)
+
 Tooling for the game's MediaWiki (Miraheze).
 
 Community-run wiki tooling for *Craftwars: NewDawn*, made with help from the game's developer. Not affiliated with or endorsed by Roblox Corporation.
