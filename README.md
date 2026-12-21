@@ -41,7 +41,19 @@ just dev     # start the wiki, import everything, re-import whenever src/, pages
 - **Container engine:** podman, falling back to docker. Force one with `just engine=docker dev`.
 - **Requirements:** [just](https://github.com/casey/just), cargo, curl and [watchexec](https://github.com/watchexec/watchexec).
 - **Other recipes:** `just sync` (import once), `just down` (stop), `just reset` (delete the wiki and its data), `just test`. `just --list` shows them all.
+- **Passwords from Bitwarden:** `just bw miraheze pages` runs `cwnd-wiki pages` with the login from Bitwarden instead of a file; see [Bitwarden](#bitwarden).
 - **Pre-commit checks:** `git config core.hooksPath .githooks` once per clone runs the same fmt, clippy and test checks as CI before every commit.
 - **Variables:** `PORT=`, `DATA=`.
 - **Data:** stored in the `cwnd-wiki-data` / `cwnd-wiki-images` volumes.
 - **Differences from Miraheze:** SQLite instead of MySQL, and only the extensions bundled with MediaWiki. Miraheze-only extensions are missing.
+
+## Bitwarden
+
+Keeps wiki logins in your Bitwarden vault instead of dotenv files. `cwnd-wiki --bw miraheze pages` (or `just bw miraheze pages`) takes the whole login from the vault item `cwnd-wiki miraheze`: its **username** is `WIKI_USER` (`Name@appid`), its **password** is the bot password, and its first **URI** is `WIKI_API` (the wiki's `api.php` URL). No dotenv file is needed, and `--dry-run` never touches the vault.
+
+1. **Install the CLI:** `just bw-install` puts Bitwarden's official open-source build in `~/.local/bin`, checked against the SHA-256 GitHub recorded for the release. `just bw-update` upgrades it, `just bw-uninstall` removes it.
+2. **Log in once per machine:** `bw login` (asks for 2FA; after that, unlocking needs only the master password).
+3. **Add the login to the vault:** in the web vault, **Add → Login** named exactly `cwnd-wiki miraheze`, with username `CraftwarsNewDawnBot@importer`, the bot password, and `https://cwnd.miraheze.org/w/api.php` as the website URI. Run `bw sync` afterwards so the CLI sees it.
+4. **Test with a read:** `just bw miraheze get "Template:Item stats"`. Then the wiki's dotenv file can go.
+
+Without `BW_SESSION` set, `--bw` unlocks the vault on each run (one master-password prompt, nothing stored). To unlock once per terminal instead, `export BW_SESSION="$(bw unlock --raw)"`, and `bw lock` when done: the key stays valid until you lock, log out or unlock again. Never put it in a shell rc file.

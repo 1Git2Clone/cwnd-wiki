@@ -1,13 +1,14 @@
 //! Tools for filling the game's MediaWiki. Login env: `WIKI_API`, `WIKI_USER`, `WIKI_PASS` (bot password),
 //! read from the environment or a dotenv file (the default one in the working directory, or --env-file).
 
+mod bitwarden;
 mod cmd;
 mod item;
 mod wiki;
 
 use clap::{Parser, Subcommand};
 use std::{path::PathBuf, process::exit};
-use wiki::Res;
+use wiki::{Login, Res};
 
 #[derive(Parser)]
 #[command(about = "Tools for filling the game's MediaWiki")]
@@ -15,6 +16,9 @@ struct Cli {
     /// Read the wiki login from this dotenv file instead of the default one, e.g. for a second wiki
     #[arg(long, global = true, value_name = "FILE")]
     env_file: Option<PathBuf>,
+    /// Take the wiki login from the Bitwarden item "cwnd-wiki <WIKI>" instead, e.g. --bw miraheze
+    #[arg(long, global = true, value_name = "WIKI", conflicts_with = "env_file")]
+    bw: Option<String>,
     #[command(subcommand)]
     cmd: Cmd,
 }
@@ -44,15 +48,16 @@ fn main() -> Res<()> {
             dotenvy::dotenv().ok();
         }
     }
+    let login = cli.bw.map_or(Login::Env, Login::Bitwarden);
     let failed = match cli.cmd {
-        Cmd::Data(args) => cmd::data::run(args)?,
-        Cmd::Get(args) => cmd::get::run(&args)?,
-        Cmd::Pages(args) => cmd::pages::run(args)?,
+        Cmd::Data(args) => cmd::data::run(args, &login)?,
+        Cmd::Get(args) => cmd::get::run(&args, &login)?,
+        Cmd::Pages(args) => cmd::pages::run(args, &login)?,
         Cmd::Schema => {
             println!("{}", item::schema());
             0
         }
-        Cmd::Upload(args) => cmd::upload::run(args)?,
+        Cmd::Upload(args) => cmd::upload::run(args, &login)?,
     };
     if failed > 0 {
         exit(1);

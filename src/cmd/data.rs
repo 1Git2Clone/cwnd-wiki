@@ -1,5 +1,5 @@
 use crate::item::{Item, data_page};
-use crate::wiki::{Res, Wiki};
+use crate::wiki::{Login, Res};
 use std::{fs, path::PathBuf};
 
 #[derive(clap::Args)]
@@ -17,7 +17,7 @@ pub struct Args {
 }
 
 /// Returns 1 if the page was not saved.
-pub fn run(args: Args) -> Res<usize> {
+pub fn run(args: Args, login: &Login) -> Res<usize> {
     let Args {
         items: path,
         dry_run,
@@ -33,7 +33,7 @@ pub fn run(args: Args) -> Res<usize> {
         return Ok(0);
     }
 
-    let wiki = Wiki::login_from_env()?;
+    let wiki = login.connect()?;
     if let Some((editor, _)) = wiki.last_revision(&page)?
         && !force
         && !wiki.is_bot_edit(&editor)?

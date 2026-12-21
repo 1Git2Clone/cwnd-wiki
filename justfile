@@ -55,6 +55,39 @@ sync:
     @# after the data, so the example pages' first render can load it
     {{ engine }} exec -u www-data {{ name }} sh -c 'cd /cwnd/pages && php /var/www/html/maintenance/run.php importTextFiles --bot --rc --summary "example page" seed/*.wiki'
 
+alias bw-install := bw-update
+
+# Install or update the official Bitwarden CLI (open-source build) in ~/.local/bin, checked against GitHub's digest
+bw-update:
+    #!/usr/bin/env sh
+    set -eu
+    tag="$(gh release list -R bitwarden/clients --limit 50 --exclude-drafts --exclude-pre-releases --json tagName --jq '[.[] | select(.tagName | startswith("cli-v"))][0].tagName')"
+    version="${tag#cli-v}"
+    if command -v bw >/dev/null && [ "$(bw --version)" = "$version" ]; then echo "bw $version is already the latest"; exit 0; fi
+    asset="bw-oss-linux-$version.zip"
+    digest="$(gh api "repos/bitwarden/clients/releases/tags/$tag" --jq ".assets[] | select(.name == \"$asset\") | .digest")"
+    [ -n "$digest" ] || { echo "no digest for $asset on $tag" >&2; exit 1; }
+    dir="$(mktemp -d)"
+    trap 'rm -rf "$dir"' EXIT
+    gh release download "$tag" -R bitwarden/clients -p "$asset" -D "$dir"
+    (cd "$dir" && echo "${digest#sha256:}  $asset" | sha256sum -c)
+    unzip -q "$dir/$asset" -d "$dir"
+    install -Dm755 "$dir/bw" ~/.local/bin/bw
+    echo "installed bw $version in ~/.local/bin"
+
+# Remove the Bitwarden CLI that bw-install put in ~/.local/bin (its login and vault cache stay; see the message)
+bw-uninstall:
+    #!/usr/bin/env sh
+    set -eu
+    if [ -e ~/.local/bin/bw ]; then rm ~/.local/bin/bw; echo "removed ~/.local/bin/bw"; else echo "no ~/.local/bin/bw"; fi
+    data="${BITWARDENCLI_APPDATA_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/Bitwarden CLI}"
+    if [ -d "$data" ]; then echo "login and encrypted vault cache left in $data; delete it to log out for good"; fi
+
+# Run cwnd-wiki with the login from the Bitwarden item "cwnd-wiki <wiki>", e.g. `just bw miraheze pages`
+[positional-arguments]
+bw wiki +args:
+    @cargo run -q -- --bw "$@"
+
 # Stop the wiki
 down:
     {{ engine }} stop {{ name }}

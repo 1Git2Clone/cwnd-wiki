@@ -1,4 +1,4 @@
-use crate::wiki::{Res, Wiki};
+use crate::wiki::{Login, Res};
 
 #[derive(clap::Args)]
 pub struct Args {
@@ -8,8 +8,8 @@ pub struct Args {
 }
 
 /// Prints each page's current text (the wiki may be private, so this needs the login too).
-pub fn run(args: &Args) -> Res<usize> {
-    let wiki = Wiki::login_from_env()?;
+pub fn run(args: &Args, login: &Login) -> Res<usize> {
+    let wiki = login.connect()?;
     let mut missing = 0;
     for title in &args.titles {
         if let Some((editor, text)) = wiki.last_revision(title)? {

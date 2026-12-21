@@ -1,5 +1,5 @@
 use super::files_in;
-use crate::wiki::{Res, Wiki};
+use crate::wiki::{Login, Res};
 use std::{path::PathBuf, thread::sleep, time::Duration};
 
 const IMAGE_EXTS: [&str; 6] = ["png", "jpg", "jpeg", "gif", "webp", "svg"];
@@ -16,7 +16,7 @@ pub struct Args {
 }
 
 /// Returns the number of failed uploads.
-pub fn run(args: Args) -> Res<usize> {
+pub fn run(args: Args, login: &Login) -> Res<usize> {
     let Args {
         folder,
         dry_run,
@@ -33,7 +33,7 @@ pub fn run(args: Args) -> Res<usize> {
         return Ok(0);
     }
 
-    let wiki = Wiki::login_from_env()?;
+    let wiki = login.connect()?;
     let (mut ok, mut skipped, mut failed) = (0, 0, 0);
     for f in &files {
         let name = f

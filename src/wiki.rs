@@ -6,6 +6,42 @@ use std::{env, error::Error, path::Path, thread::sleep, time::Duration};
 
 pub type Res<T> = Result<T, Box<dyn Error>>;
 
+/// A bot-password login: the wiki's api.php URL, Name@appid and the password.
+pub struct Creds {
+    pub api: String,
+    pub user: String,
+    pub pass: String,
+}
+
+impl Creds {
+    /// From `WIKI_API`, `WIKI_USER` and `WIKI_PASS` (the environment or a dotenv file).
+    pub fn from_env() -> Res<Self> {
+        let var = |k: &str| env::var(k).map_err(|_| format!("{k} is not set"));
+        Ok(Self {
+            api: var("WIKI_API")?,
+            user: var("WIKI_USER")?,
+            pass: var("WIKI_PASS")?,
+        })
+    }
+}
+
+/// Where the login comes from. Read only when a command talks to the wiki, so --dry-run never asks.
+pub enum Login {
+    Env,
+    /// The Bitwarden item "cwnd-wiki <wiki>"
+    Bitwarden(String),
+}
+
+impl Login {
+    pub fn connect(&self) -> Res<Wiki> {
+        let creds = match self {
+            Self::Env => Creds::from_env()?,
+            Self::Bitwarden(wiki) => crate::bitwarden::creds(wiki)?,
+        };
+        Wiki::login(&creds)
+    }
+}
+
 pub struct Wiki {
     http: Client,
     api: String,
@@ -15,15 +51,15 @@ pub struct Wiki {
 }
 
 impl Wiki {
-    /// Logs in with a bot password from `WIKI_API`, `WIKI_USER` (e.g. Name@importer) and `WIKI_PASS`.
-    pub fn login_from_env() -> Res<Self> {
-        let var = |k: &str| env::var(k).map_err(|_| format!("{k} is not set"));
+    /// Logs in with a bot password.
+    pub fn login(creds: &Creds) -> Res<Self> {
+        let Creds { api, user, pass } = creds;
         let mut w = Wiki {
             http: Client::builder()
                 .cookie_store(true)
                 .user_agent("cwnd-wiki-tools/0.1")
                 .build()?,
-            api: var("WIKI_API")?,
+            api: api.clone(),
             csrf: String::new(),
             user: String::new(),
         };
@@ -32,7 +68,6 @@ impl Wiki {
             .as_str()
             .ok_or("no login token")?
             .to_owned();
-        let (user, pass) = (var("WIKI_USER")?, var("WIKI_PASS")?);
         let form = [
             ("action", "login"),
             ("lgname", user.as_str()),
@@ -45,7 +80,7 @@ impl Wiki {
         }
         r["login"]["lgusername"]
             .as_str()
-            .unwrap_or(&user)
+            .unwrap_or(user)
             .clone_into(&mut w.user);
         let q = w.get(&[("action", "query"), ("meta", "tokens")])?;
         q["query"]["tokens"]["csrftoken"]
