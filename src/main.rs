@@ -42,7 +42,8 @@ fn main() -> Res<()> {
     // login settings may live in a git-ignored file; real environment variables (e.g. from just dev) win
     match &cli.env_file {
         Some(path) => {
-            dotenvy::from_path(path).map_err(|e| format!("{}: {e}", path.display()))?;
+            dotenvy::from_path(path)
+                .map_err(|e| format!("{}: {}", path.display(), dotenv_error(&e)))?;
         }
         None => match dotenvy::dotenv() {
             Err(e) if !e.not_found() => return Err(dotenv_error(&e).into()),
@@ -70,8 +71,14 @@ fn main() -> Res<()> {
 fn dotenv_error(e: &dotenvy::Error) -> String {
     match e {
         dotenvy::Error::LineParse(line, at) => {
-            let key = line.split('=').next().unwrap_or("").trim();
-            format!("dotenv file: can't parse the {key} line (at character {at})")
+            // name the key only when it looks like one; a line without "=" could be a bare password
+            let key = line.split_once('=').map(|(k, _)| k.trim()).filter(|k| {
+                !k.is_empty() && k.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+            });
+            match key {
+                Some(key) => format!("dotenv file: can't parse the {key} line (at character {at})"),
+                None => format!("dotenv file: can't parse a line (at character {at})"),
+            }
         }
         other => format!("dotenv file: {other}"),
     }
