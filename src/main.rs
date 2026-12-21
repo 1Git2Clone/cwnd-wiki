@@ -44,9 +44,10 @@ fn main() -> Res<()> {
         Some(path) => {
             dotenvy::from_path(path).map_err(|e| format!("{}: {e}", path.display()))?;
         }
-        None => {
-            dotenvy::dotenv().ok();
-        }
+        None => match dotenvy::dotenv() {
+            Err(e) if !e.not_found() => return Err(dotenv_error(&e).into()),
+            _ => {}
+        },
     }
     let login = cli.bw.map_or(Login::Env, Login::Bitwarden);
     let failed = match cli.cmd {
@@ -63,4 +64,15 @@ fn main() -> Res<()> {
         exit(1);
     }
     Ok(())
+}
+
+/// A dotenv error without the offending line, since that line may hold the password.
+fn dotenv_error(e: &dotenvy::Error) -> String {
+    match e {
+        dotenvy::Error::LineParse(line, at) => {
+            let key = line.split('=').next().unwrap_or("").trim();
+            format!("dotenv file: can't parse the {key} line (at character {at})")
+        }
+        other => format!("dotenv file: {other}"),
+    }
 }
