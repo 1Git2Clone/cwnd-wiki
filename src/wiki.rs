@@ -15,7 +15,7 @@ pub struct Wiki {
 }
 
 impl Wiki {
-    /// Logs in with a bot password from WIKI_API, WIKI_USER (e.g. Name@importer) and WIKI_PASS.
+    /// Logs in with a bot password from `WIKI_API`, `WIKI_USER` (e.g. Name@importer) and `WIKI_PASS`.
     pub fn login_from_env() -> Res<Self> {
         let var = |k: &str| env::var(k).map_err(|_| format!("{k} is not set"));
         let mut w = Wiki {
@@ -31,7 +31,7 @@ impl Wiki {
         let tok = q["query"]["tokens"]["logintoken"]
             .as_str()
             .ok_or("no login token")?
-            .to_string();
+            .to_owned();
         let (user, pass) = (var("WIKI_USER")?, var("WIKI_PASS")?);
         let form = [
             ("action", "login"),
@@ -39,28 +39,28 @@ impl Wiki {
             ("lgpassword", pass.as_str()),
             ("lgtoken", tok.as_str()),
         ];
-        let r = w.send(|| Ok(w.http.post(&w.api).form(&form)))?;
+        let r = Self::send(|| Ok(w.http.post(&w.api).form(&form)))?;
         if r["login"]["result"] != "Success" {
             return Err(format!("login failed: {}", r["login"]).into());
         }
-        w.user = r["login"]["lgusername"]
+        r["login"]["lgusername"]
             .as_str()
             .unwrap_or(&user)
-            .to_string();
+            .clone_into(&mut w.user);
         let q = w.get(&[("action", "query"), ("meta", "tokens")])?;
-        w.csrf = q["query"]["tokens"]["csrftoken"]
+        q["query"]["tokens"]["csrftoken"]
             .as_str()
             .ok_or("no csrf token")?
-            .to_string();
+            .clone_into(&mut w.csrf);
         Ok(w)
     }
 
     fn get(&self, params: &[(&str, &str)]) -> Res<Value> {
-        self.send(|| Ok(self.http.get(&self.api).query(params)))
+        Self::send(|| Ok(self.http.get(&self.api).query(params)))
     }
 
     /// Sends a request built by mk (rebuilt per attempt), retrying while the wiki is busy.
-    fn send(&self, mk: impl Fn() -> Res<RequestBuilder>) -> Res<Value> {
+    fn send(mk: impl Fn() -> Res<RequestBuilder>) -> Res<Value> {
         let mut attempt = 0;
         loop {
             attempt += 1;
@@ -72,7 +72,7 @@ impl Wiki {
             match v["error"]["code"].as_str() {
                 Some(code @ ("ratelimited" | "maxlag")) if attempt < 5 => {
                     eprintln!("wiki busy ({code}), retrying in {}s", 10 * attempt);
-                    sleep(Duration::from_secs(10 * attempt))
+                    sleep(Duration::from_secs(10 * attempt));
                 }
                 _ => return Ok(v),
             }
@@ -108,7 +108,7 @@ impl Wiki {
             ("bot", "1"),
             ("token", &self.csrf),
         ];
-        self.send(|| Ok(self.http.post(&self.api).form(&form)))
+        Self::send(|| Ok(self.http.post(&self.api).form(&form)))
     }
 
     /// Purges every page that transcludes or loads `title`, so readers see new data right away
@@ -122,7 +122,7 @@ impl Wiki {
             ("geilimit", "max"),
             ("forcelinkupdate", "1"),
         ];
-        let res = self.send(|| Ok(self.http.post(&self.api).form(&form)))?;
+        let res = Self::send(|| Ok(self.http.post(&self.api).form(&form)))?;
         if let Some(e) = res.get("error") {
             return Err(format!("purge failed: {e}").into());
         }
@@ -131,11 +131,11 @@ impl Wiki {
 
     /// Uploads without ignoring warnings, so an existing file comes back as a warning, never overwritten.
     pub fn upload(&self, file: &Path, name: &str, text: &str) -> Res<Value> {
-        self.send(|| {
+        Self::send(|| {
             let form = multipart::Form::new()
                 .text("action", "upload")
-                .text("filename", name.to_string())
-                .text("text", text.to_string())
+                .text("filename", name.to_owned())
+                .text("text", text.to_owned())
                 .text("comment", "Bulk upload")
                 .text("token", self.csrf.clone())
                 .file("file", file)?;

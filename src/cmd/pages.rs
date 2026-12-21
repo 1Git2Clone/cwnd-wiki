@@ -31,7 +31,9 @@ pub fn run(args: Args) -> Res<usize> {
         })
         .collect::<Result<Vec<_>, _>>()?;
     if dry_run {
-        titles.iter().for_each(|t| println!("{t}"));
+        for t in &titles {
+            println!("{t}");
+        }
         return Ok(0);
     }
 

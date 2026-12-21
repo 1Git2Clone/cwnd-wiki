@@ -14,6 +14,10 @@ pub struct Item {
     pub name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub image: Option<String>,
+    #[expect(
+        clippy::struct_field_names,
+        reason = "`type` is a keyword; serde renames it"
+    )]
     #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
     pub item_type: Option<ItemType>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -145,6 +149,10 @@ pub fn data_page(items: &[Item]) -> Result<String, String> {
 }
 
 /// JSON Schema for the importer's input: an array of items.
+#[expect(
+    clippy::expect_used,
+    reason = "a generated schema is plain JSON values, so serializing it can't fail"
+)]
 pub fn schema() -> String {
     serde_json::to_string_pretty(&schemars::schema_for!(Vec<Item>)).expect("schema serializes")
 }

@@ -1,4 +1,4 @@
-//! Tools for filling the game's MediaWiki. Login env: WIKI_API, WIKI_USER, WIKI_PASS (bot password),
+//! Tools for filling the game's MediaWiki. Login env: `WIKI_API`, `WIKI_USER`, `WIKI_PASS` (bot password),
 //! read from the environment or a dotenv file (the default one in the working directory, or --env-file).
 
 mod cmd;

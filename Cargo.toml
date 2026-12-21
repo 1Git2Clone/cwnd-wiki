@@ -12,3 +12,39 @@ reqwest = { version = "0.13.5", default-features = false, features = ["blocking"
 schemars = { version = "1.2.3", features = ["indexmap2"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+
+[lints.rust]
+unsafe_code = "forbid"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[lints.clippy]
+# broad baseline; specific lints below override it
+pedantic = { level = "warn", priority = -1 }
+
+# errors as values, not panics
+unwrap_used = "deny"
+expect_used = "warn"
+unwrap_in_result = "warn"
+get_unwrap = "deny"
+panic = "warn"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+
+# every #[allow] says why; prefer #[expect] so stale ones get noticed
+allow_attributes = "warn"
+allow_attributes_without_reason = "deny"
+
+# correctness and readability (carried over from serenity-discord-bot)
+redundant_clone = "deny"
+redundant_pub_crate = "warn"
+clone_on_ref_ptr = "deny"
+infinite_loop = "deny"
+if_then_some_else_none = "warn"
+str_to_string = "warn"
+mutex_atomic = "warn"
+mutex_integer = "deny"
+rc_mutex = "warn"
+unused_async = "warn"
+empty_enum_variants_with_brackets = "warn"
+unnecessary_join = "warn"

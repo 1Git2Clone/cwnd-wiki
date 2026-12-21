@@ -27,7 +27,9 @@ pub fn run(args: Args) -> Res<usize> {
     })?;
     println!("{} files in {}", files.len(), folder.display());
     if dry_run {
-        files.iter().for_each(|f| println!("{}", f.display()));
+        for f in &files {
+            println!("{}", f.display());
+        }
         return Ok(0);
     }
 
