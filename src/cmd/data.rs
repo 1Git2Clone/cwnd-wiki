@@ -9,7 +9,7 @@ pub struct Args {
     /// Print the data page instead of saving
     #[arg(long)]
     dry_run: bool,
-    /// Overwrite the page even if someone other than the bot edited it last
+    /// Overwrite the page even if a person (not a bot account) edited it last
     #[arg(long)]
     force: bool,
     #[arg(long, default_value = "Module:Items/data.json")]
@@ -35,11 +35,11 @@ pub fn run(args: Args) -> Res<usize> {
 
     let wiki = Wiki::login_from_env()?;
     if let Some((editor, _)) = wiki.last_revision(&page)?
-        && editor != wiki.user
         && !force
+        && !wiki.is_bot_edit(&editor)?
     {
         return Err(format!(
-            "{page} was last edited by {editor}, not the bot; check that edit, then rerun with --force"
+            "{page} was last edited by {editor}, not a bot; check that edit, then rerun with --force"
         )
         .into());
     }

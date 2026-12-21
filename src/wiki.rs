@@ -99,6 +99,23 @@ impl Wiki {
         Ok(Some((user.into(), text.into())))
     }
 
+    /// Whether an edit by `editor` may be overwritten: it's ours, or another bot account's
+    /// (e.g. a second importer). Edits by people are kept until someone passes --force.
+    pub fn is_bot_edit(&self, editor: &str) -> Res<bool> {
+        if editor == self.user {
+            return Ok(true);
+        }
+        let q = self.get(&[
+            ("action", "query"),
+            ("list", "users"),
+            ("ususers", editor),
+            ("usprop", "groups"),
+            ("formatversion", "2"),
+        ])?;
+        let groups = q["query"]["users"][0]["groups"].as_array();
+        Ok(groups.is_some_and(|g| g.iter().any(|x| x == "bot")))
+    }
+
     pub fn edit(&self, title: &str, text: &str, summary: &str) -> Res<Value> {
         let form = [
             ("action", "edit"),

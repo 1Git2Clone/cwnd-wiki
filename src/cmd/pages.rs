@@ -9,7 +9,7 @@ pub struct Args {
     /// List the page titles instead of saving
     #[arg(long)]
     dry_run: bool,
-    /// Overwrite pages even if someone other than the bot edited them last
+    /// Overwrite pages even if a person (not a bot account) edited them last
     #[arg(long)]
     force: bool,
 }
@@ -47,10 +47,10 @@ pub fn run(args: Args) -> Res<usize> {
                 unchanged += 1;
                 continue;
             }
-            if editor != wiki.user && !force {
+            if !force && !wiki.is_bot_edit(&editor)? {
                 skipped += 1;
                 println!(
-                    "skipped {title}: last edited by {editor}, not the bot (check it, then --force)"
+                    "skipped {title}: last edited by {editor}, not a bot (check it, then --force)"
                 );
                 continue;
             }
