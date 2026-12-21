@@ -66,6 +66,8 @@ pub enum ItemType {
     #[serde(rename = "Misc/Tools")]
     MiscTools,
     Teleporter,
+    /// Buildable items, except portals (those are Teleporter)
+    Furniture,
 }
 
 #[derive(Deserialize, Serialize, JsonSchema, Debug)]

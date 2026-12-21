@@ -148,15 +148,24 @@
     },
     "ItemType": {
       "description": "The inventory filter the item is listed under.",
-      "type": "string",
-      "enum": [
-        "Weapon",
-        "Armor",
-        "Hat",
-        "Accessory",
-        "Utility",
-        "Misc/Tools",
-        "Teleporter"
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "Weapon",
+            "Armor",
+            "Hat",
+            "Accessory",
+            "Utility",
+            "Misc/Tools",
+            "Teleporter"
+          ]
+        },
+        {
+          "description": "Buildable items, except portals (those are Teleporter)",
+          "type": "string",
+          "const": "Furniture"
+        }
       ]
     },
     "Stat": {
