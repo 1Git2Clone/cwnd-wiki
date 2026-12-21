@@ -1,6 +1,7 @@
 //! One module per subcommand: its options (`Args`) and its `run`, which returns the number of failures.
 
 pub mod data;
+pub mod get;
 pub mod pages;
 pub mod upload;
 

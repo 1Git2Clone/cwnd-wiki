@@ -23,6 +23,8 @@ struct Cli {
 enum Cmd {
     /// Validate a JSON array of items and write it to the wiki's data page (schema: src/item.rs)
     Data(cmd::data::Args),
+    /// Print the current text of wiki pages
+    Get(cmd::get::Args),
     /// Push wiki pages from files: "Module:Item.lua" becomes the page Module:Item (*.wiki and *.lua, not recursive)
     Pages(cmd::pages::Args),
     /// Print the JSON Schema of the items file (what the Luau exporter must produce)
@@ -44,6 +46,7 @@ fn main() -> Res<()> {
     }
     let failed = match cli.cmd {
         Cmd::Data(args) => cmd::data::run(args)?,
+        Cmd::Get(args) => cmd::get::run(&args)?,
         Cmd::Pages(args) => cmd::pages::run(args)?,
         Cmd::Schema => {
             println!("{}", item::schema());
