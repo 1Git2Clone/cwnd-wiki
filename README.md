@@ -4,7 +4,7 @@ Tooling for the game's MediaWiki (Miraheze).
 
 Community-run wiki tooling for *Craftwars: NewDawn*, made with help from the game's developer. Not affiliated with or endorsed by Roblox Corporation.
 
-The MIT license covers the code in this repo. Game content (item names, stats, lore, images) belongs to the game's developer; wiki text is CC BY-SA.
+The MIT license covers the code in this repo. Game content (item names, stats, lore, images) belongs to the game's developer; wiki text is CC BY-SA 4.0.
 
 ## How the wiki is laid out
 
