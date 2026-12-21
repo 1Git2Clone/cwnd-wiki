@@ -120,31 +120,47 @@ function p.abilities(frame)
 	return wikitable({ 'Key', 'Ability', 'Type', 'Damage', 'Cooldown', 'Description' }, rows) .. gap
 end
 
--- A table of every item of one type, e.g. {{Item list|Weapon}} on a "Weapons" page.
+-- Tiers in the game's order, as in src/item.rs (the JSON data has no order of its own).
+local TIERS = { 'Rainbow', 'Epic', 'Ultimate', 'Sky', 'True', 'Destiny', 'Aureate' }
+
+-- Every item of one type, one subsection and table per tier, e.g. {{Item list|Weapon}} on the Weapons page.
 function p.list(frame)
 	local itemType = mw.text.trim(frame:getParent().args[1] or '')
 	if itemType == '' then
 		return '<strong class="error">{{Item list}} needs an item type, e.g. {{Item list|Weapon}}.</strong>'
 	end
 	local data = mw.loadJsonData('Module:Items/data.json')
-	local names = {}
+	local byTier = {}
+	local found = false
 	for name, item in pairs(data) do
 		if item.type == itemType then
-			table.insert(names, name)
+			local tier = item.tier or ''
+			byTier[tier] = byTier[tier] or {}
+			table.insert(byTier[tier], name)
+			found = true
 		end
 	end
-	if #names == 0 then
+	if not found then
 		return "''No " .. itemType .. " items yet.''"
 	end
-	table.sort(names)
-	local rows = {}
-	for _, name in ipairs(names) do
-		local item = data[name]
-		local image = item.image and ('[[File:' .. item.image .. '|40px|link=' .. name .. ']] ') or ''
-		local tier = item.tier and ('[[Tiers#' .. item.tier .. '|' .. item.tier .. ']]')
-		table.insert(rows, { image .. '[[' .. name .. ']]', dash(tier), dash(item.summary) })
+	local out = {}
+	local order = mw.clone(TIERS)
+	table.insert(order, '') -- items without a tier go last
+	for _, tier in ipairs(order) do
+		local names = byTier[tier]
+		if names then
+			table.sort(names)
+			local rows = {}
+			for _, name in ipairs(names) do
+				local item = data[name]
+				local image = item.image and ('[[File:' .. item.image .. '|40px|link=' .. name .. ']] ') or ''
+				table.insert(rows, { image .. '[[' .. name .. ']]', dash(item.summary) })
+			end
+			table.insert(out, '=== ' .. (tier == '' and 'No tier' or tier) .. ' ===')
+			table.insert(out, wikitable({ 'Item', 'Summary' }, rows))
+		end
 	end
-	return wikitable({ 'Item', 'Tier', 'Summary' }, rows)
+	return table.concat(out, '\n')
 end
 
 return p
