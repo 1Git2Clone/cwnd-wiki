@@ -30,13 +30,13 @@ The tool logs in with a bot password set in `WIKI_API`, `WIKI_USER` (`Name@appid
 ## Local dev wiki
 
 ```sh
-make dev     # start the wiki, import everything, re-import whenever src/, pages/ or data/ changes
+just dev     # start the wiki, import everything, re-import whenever src/, pages/ or data/ changes
 ```
 
 - **What runs:** MediaWiki 1.47.1, the same version as Miraheze, at http://localhost:8080. The first run installs it and creates an import bot.
-- **Container engine:** podman, falling back to docker. Force one with `ENGINE=docker make dev`.
-- **Requirements:** make, cargo, curl and [watchexec](https://github.com/watchexec/watchexec).
-- **Other targets:** `make sync` (import once), `make down` (stop), `make reset` (delete the wiki and its data), `make test`.
+- **Container engine:** podman, falling back to docker. Force one with `just engine=docker dev`.
+- **Requirements:** [just](https://github.com/casey/just), cargo, curl and [watchexec](https://github.com/watchexec/watchexec).
+- **Other recipes:** `just sync` (import once), `just down` (stop), `just reset` (delete the wiki and its data), `just test`. `just --list` shows them all.
 - **Variables:** `PORT=`, `DATA=`.
 - **Data:** stored in the `cwnd-wiki-data` / `cwnd-wiki-images` volumes.
 - **Differences from Miraheze:** SQLite instead of MySQL, and only the extensions bundled with MediaWiki. Miraheze-only extensions are missing.

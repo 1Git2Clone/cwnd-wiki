@@ -29,7 +29,7 @@ enum Cmd {
 }
 
 fn main() -> Res<()> {
-    // login settings may live in a git-ignored file; real environment variables (e.g. from make dev) win
+    // login settings may live in a git-ignored file; real environment variables (e.g. from just dev) win
     dotenvy::dotenv().ok();
     let failed = match Cli::parse().cmd {
         Cmd::Data(args) => cmd::data::run(args)?,
