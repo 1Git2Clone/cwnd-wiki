@@ -25,7 +25,7 @@ cargo run -- schema                                  # JSON Schema of items.json
 
 Order on a new wiki: `pages`, then `data`, then write item pages by hand. `pages` and `data` never overwrite a page someone other than the bot edited last unless you pass `--force`. Identical content counts as unchanged.
 
-The tool logs in with a bot password set in `WIKI_API`, `WIKI_USER` (`Name@appid`) and `WIKI_PASS`. `data` refuses to overwrite the data page if someone other than the bot edited it last, unless you pass `--force`. The input format is `data/items.schema.json` (generated from `src/item.rs`; a test fails if it is stale), with an example in `data/sample-items.json`.
+The tool logs in with a bot password set in `WIKI_API`, `WIKI_USER` (`Name@appid`) and `WIKI_PASS`, read from the environment or a git-ignored dotenv file in the repo. For a second wiki, keep its login in another file and pass it with `--env-file`, e.g. `cwnd-wiki pages --env-file .env.miraheze`. `data` refuses to overwrite the data page if someone other than the bot edited it last, unless you pass `--force`. The input format is `data/items.schema.json` (generated from `src/item.rs`; a test fails if it is stale), with an example in `data/sample-items.json`.
 
 ## Local dev wiki
 
